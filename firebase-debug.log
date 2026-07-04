@@ -1,0 +1,77 @@
+[debug] [2026-07-04T16:22:18.150Z] ----------------------------------------------------------------------
+[debug] [2026-07-04T16:22:18.156Z] Command:       /Users/daviddelossantos/.nvm/versions/node/v24.18.0/bin/node /Users/daviddelossantos/.nvm/versions/node/v24.18.0/bin/firebase projects:create tubero --display-name Tuberias
+[debug] [2026-07-04T16:22:18.157Z] CLI Version:   15.22.4
+[debug] [2026-07-04T16:22:18.157Z] Platform:      darwin
+[debug] [2026-07-04T16:22:18.158Z] Node Version:  v24.18.0
+[debug] [2026-07-04T16:22:18.158Z] Detected Agent: unknown
+[debug] [2026-07-04T16:22:18.158Z] Time:          Sat Jul 04 2026 18:22:18 GMT+0200 (Central European Summer Time)
+[debug] [2026-07-04T16:22:18.158Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-07-04T16:22:18.370Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-07-04T16:22:18.370Z] > authorizing via signed-in user (dionakra91@gmail.com)
+[debug] [2026-07-04T16:22:18.373Z] Checked if tokens are valid: true, expires at: 1783185330644
+[debug] [2026-07-04T16:22:18.373Z] Checked if tokens are valid: true, expires at: 1783185330644
+[debug] [2026-07-04T16:22:18.374Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects [none]
+[debug] [2026-07-04T16:22:18.374Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects {"projectId":"tubero","name":"Tuberias"}
+[debug] [2026-07-04T16:22:19.313Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects 409
+[debug] [2026-07-04T16:22:19.314Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects {"error":{"code":409,"message":"Requested entity already exists","status":"ALREADY_EXISTS"}}
+[debug] [2026-07-04T16:22:19.315Z] FirebaseError: Request to https://cloudresourcemanager.googleapis.com/v1/projects had HTTP Error: 409, Requested entity already exists
+    at responseToError (/Users/daviddelossantos/.nvm/versions/node/v24.18.0/lib/node_modules/firebase-tools/lib/responseToError.js:53:12)
+    at RetryOperation._fn (/Users/daviddelossantos/.nvm/versions/node/v24.18.0/lib/node_modules/firebase-tools/lib/apiv2.js:381:77)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[error] 
+[error] Error: Failed to create project because there is already a project with ID tubero. Please try again with a unique project ID.
+[debug] [2026-07-04T16:22:36.173Z] ----------------------------------------------------------------------
+[debug] [2026-07-04T16:22:36.177Z] Command:       /Users/daviddelossantos/.nvm/versions/node/v24.18.0/bin/node /Users/daviddelossantos/.nvm/versions/node/v24.18.0/bin/firebase projects:create tuberias --display-name Tuberias
+[debug] [2026-07-04T16:22:36.177Z] CLI Version:   15.22.4
+[debug] [2026-07-04T16:22:36.177Z] Platform:      darwin
+[debug] [2026-07-04T16:22:36.177Z] Node Version:  v24.18.0
+[debug] [2026-07-04T16:22:36.178Z] Detected Agent: unknown
+[debug] [2026-07-04T16:22:36.178Z] Time:          Sat Jul 04 2026 18:22:36 GMT+0200 (Central European Summer Time)
+[debug] [2026-07-04T16:22:36.178Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-07-04T16:22:36.350Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-07-04T16:22:36.350Z] > authorizing via signed-in user (dionakra91@gmail.com)
+[debug] [2026-07-04T16:22:36.353Z] Checked if tokens are valid: true, expires at: 1783185330644
+[debug] [2026-07-04T16:22:36.353Z] Checked if tokens are valid: true, expires at: 1783185330644
+[debug] [2026-07-04T16:22:36.354Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects [none]
+[debug] [2026-07-04T16:22:36.354Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects {"projectId":"tuberias","name":"Tuberias"}
+[debug] [2026-07-04T16:22:37.191Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects 409
+[debug] [2026-07-04T16:22:37.191Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects {"error":{"code":409,"message":"Requested entity already exists","status":"ALREADY_EXISTS"}}
+[debug] [2026-07-04T16:22:37.193Z] FirebaseError: Request to https://cloudresourcemanager.googleapis.com/v1/projects had HTTP Error: 409, Requested entity already exists
+    at responseToError (/Users/daviddelossantos/.nvm/versions/node/v24.18.0/lib/node_modules/firebase-tools/lib/responseToError.js:53:12)
+    at RetryOperation._fn (/Users/daviddelossantos/.nvm/versions/node/v24.18.0/lib/node_modules/firebase-tools/lib/apiv2.js:381:77)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[error] 
+[error] Error: Failed to create project because there is already a project with ID tuberias. Please try again with a unique project ID.
+[debug] [2026-07-04T16:22:38.028Z] ----------------------------------------------------------------------
+[debug] [2026-07-04T16:22:38.031Z] Command:       /Users/daviddelossantos/.nvm/versions/node/v24.18.0/bin/node /Users/daviddelossantos/.nvm/versions/node/v24.18.0/bin/firebase projects:create tubero-app --display-name Tuberias
+[debug] [2026-07-04T16:22:38.031Z] CLI Version:   15.22.4
+[debug] [2026-07-04T16:22:38.031Z] Platform:      darwin
+[debug] [2026-07-04T16:22:38.031Z] Node Version:  v24.18.0
+[debug] [2026-07-04T16:22:38.031Z] Detected Agent: unknown
+[debug] [2026-07-04T16:22:38.032Z] Time:          Sat Jul 04 2026 18:22:38 GMT+0200 (Central European Summer Time)
+[debug] [2026-07-04T16:22:38.032Z] ----------------------------------------------------------------------
+[debug] 
+[debug] [2026-07-04T16:22:38.223Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-07-04T16:22:38.224Z] > authorizing via signed-in user (dionakra91@gmail.com)
+[debug] [2026-07-04T16:22:38.227Z] Checked if tokens are valid: true, expires at: 1783185330644
+[debug] [2026-07-04T16:22:38.227Z] Checked if tokens are valid: true, expires at: 1783185330644
+[debug] [2026-07-04T16:22:38.228Z] >>> [apiv2][query] POST https://cloudresourcemanager.googleapis.com/v1/projects [none]
+[debug] [2026-07-04T16:22:38.228Z] >>> [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects {"projectId":"tubero-app","name":"Tuberias"}
+[debug] [2026-07-04T16:22:38.875Z] <<< [apiv2][status] POST https://cloudresourcemanager.googleapis.com/v1/projects 200
+[debug] [2026-07-04T16:22:38.875Z] <<< [apiv2][body] POST https://cloudresourcemanager.googleapis.com/v1/projects {"name":"operations/create_project.global.7812325996470904001"}
+[debug] [2026-07-04T16:22:38.876Z] Checked if tokens are valid: true, expires at: 1783185330644
+[debug] [2026-07-04T16:22:38.876Z] Checked if tokens are valid: true, expires at: 1783185330644
+[debug] [2026-07-04T16:22:38.876Z] >>> [apiv2][query] GET https://cloudresourcemanager.googleapis.com/v1/operations/create_project.global.7812325996470904001 [none]
+[debug] [2026-07-04T16:22:39.525Z] <<< [apiv2][status] GET https://cloudresourcemanager.googleapis.com/v1/operations/create_project.global.7812325996470904001 200
+[debug] [2026-07-04T16:22:39.525Z] <<< [apiv2][body] GET https://cloudresourcemanager.googleapis.com/v1/operations/create_project.global.7812325996470904001 {"name":"operations/create_project.global.7812325996470904001"}
+[debug] [2026-07-04T16:22:40.026Z] [Project Creation Poller] Retrying task index 0
+[debug] [2026-07-04T16:22:40.026Z] Checked if tokens are valid: true, expires at: 1783185330644
+[debug] [2026-07-04T16:22:40.026Z] Checked if tokens are valid: true, expires at: 1783185330644
+[debug] [2026-07-04T16:22:40.026Z] >>> [apiv2][query] GET https://cloudresourcemanager.googleapis.com/v1/operations/create_project.global.7812325996470904001 [none]
+[debug] [2026-07-04T16:22:40.226Z] <<< [apiv2][status] GET https://cloudresourcemanager.googleapis.com/v1/operations/create_project.global.7812325996470904001 200
+[debug] [2026-07-04T16:22:40.226Z] <<< [apiv2][body] GET https://cloudresourcemanager.googleapis.com/v1/operations/create_project.global.7812325996470904001 {"name":"operations/create_project.global.7812325996470904001","metadata":{"@type":"type.googleapis.com/google.cloudresourcemanager.v1.ProjectCreationStatus","gettable":true,"ready":true},"done":true,"response":{"@type":"type.googleapis.com/google.cloudresourcemanager.v1.Project","projectNumber":"1028657344406","projectId":"tubero-app","lifecycleState":"ACTIVE","name":"Tuberias","createTime":"2026-07-04T16:22:38.709Z"}}
+[debug] [2026-07-04T16:22:40.227Z] Checked if tokens are valid: true, expires at: 1783185330644
+[debug] [2026-07-04T16:22:40.227Z] Checked if tokens are valid: true, expires at: 1783185330644
+[debug] [2026-07-04T16:22:40.227Z] >>> [apiv2][query] POST https://firebase.googleapis.com/v1beta1/projects/tubero-app:addFirebase [none]

@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body { height: 100%; }
+  body {
+    @apply bg-slate-100 text-slate-900 antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  canvas { background: #fff; }
+}
+
+@layer components {
+  /* Topbar */
+  .topbar { @apply backdrop-blur bg-white/80 border-b border-slate-200; }
+
+  /* Superficies */
+  .surface { @apply bg-white border border-slate-200; }
+  .surface-2 { @apply bg-slate-50 border border-slate-200; }
+  .border-app { @apply border-slate-200; }
+  .text-muted { @apply text-slate-500; }
+
+  /* Inputs (objetivo táctil ≥ 44px en móvil) */
+  .input-app {
+    @apply bg-white border border-slate-300 text-slate-900 rounded-lg
+           px-3 py-2.5 sm:py-2 text-sm w-full
+           focus:ring-2 focus:ring-brand-500 focus:border-brand-500
+           min-h-[44px];
+  }
+
+  /* Botones */
+  .btn { @apply min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold transition inline-flex items-center justify-center gap-1.5; }
+  .btn-primary { @apply bg-brand-500 text-white hover:bg-brand-400; }
+  .btn-ghost { @apply bg-slate-200 text-slate-800 hover:bg-slate-300; }
+  .btn-icon { @apply min-h-[44px] min-w-[44px] p-2 rounded-lg transition; }
+
+  /* Tarjeta de tipo (home) */
+  .type-card {
+    @apply card-tilt text-left rounded-2xl p-5 border bg-white
+           border-slate-200 shadow-md shadow-slate-300/30
+           hover:border-slate-300 hover:shadow-lg transition
+           focus:outline-none focus:ring-2 focus:ring-brand-500/50;
+  }
+
+  /* Navegación lateral */
+  .nav-item {
+    @apply w-full text-left px-3 py-3 sm:py-2.5 rounded-lg text-sm
+           flex items-center gap-2.5 transition border-l-2
+           text-slate-600 hover:bg-slate-200/60 hover:text-slate-900
+           min-h-[44px];
+  }
+  .nav-item-active { @apply bg-slate-200 border-brand-500 text-slate-900; }
+
+  /* Tile de resultado */
+  .tile { @apply rounded-xl border bg-white border-slate-200 p-3; }
+  .tile-value { @apply text-lg font-bold text-emerald-700; }
+  .tile-label { @apply text-[11px] uppercase tracking-wide text-slate-500 font-semibold; }
+
+  /* Tabla */
+  .table-app { @apply w-full text-sm bg-white border border-slate-200 rounded-2xl overflow-hidden; }
+  .table-app thead { @apply bg-slate-100 text-slate-700; }
+  .table-app tbody tr { @apply border-t border-slate-200; }
+}
+
+@layer utilities {
+  .field input::-webkit-outer-spin-button,
+  .field input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .field input[type=number] { -moz-appearance: textfield; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  .card-tilt { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .card-tilt:hover { transform: translateY(-4px); }
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; }
+}
