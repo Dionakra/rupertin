@@ -10,6 +10,35 @@ export function fmt(x, d = 2) {
   return Number(x).toLocaleString("es-ES", { minimumFractionDigits: 0, maximumFractionDigits: p });
 }
 
+/* SYSTEM.md §3.6 — formato imperial fraccional.
+   Convierte mm a pulgadas con fracción de denominador dado (por defecto 1/16").
+   Devuelve una cadena tipo "1 3/16\"" o "2\"". No redondea valores intermedios. */
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; }
+
+export function mmToFracIn(mm, denom = 16) {
+  if (!isFinite(mm)) return "—";
+  const totalIn = mm / 25.4;
+  const whole = Math.floor(totalIn);
+  const num = Math.round((totalIn - whole) * denom);
+  if (num === 0) return whole + '"';
+  if (num === denom) return (whole + 1) + '"';
+  const g = gcd(num, denom);
+  const n = num / g, d = denom / g;
+  return (whole ? whole + ' ' : '') + n + '/' + d + '"';
+}
+
+/* Convierte una cadena fraccional tipo "1 3/16\"" o "1-3/16\"" o "2.5\"" a mm. */
+export function fracInToMm(s) {
+  if (typeof s === "number") return s;
+  s = String(s).trim().replace(/"/g, '').replace(/-/g, ' ');
+  let total = 0;
+  for (const tok of s.split(/\s+/).filter(Boolean)) {
+    if (tok.includes('/')) { const [n, d] = tok.split('/'); total += Number(n) / Number(d); }
+    else total += Number(tok);
+  }
+  return total * 25.4;
+}
+
 /* Tuberías de acero al carbono — ASME B36.10M */
 export const PIPE_SIZES = [
   { dn: 6,  nps: '1/8"',  de: 10.3,  sch: { STD: 1.73, XS: 2.41 } },
@@ -54,10 +83,28 @@ export const ICONS = {
   perdidas: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="6" y="26" width="42" height="14" rx="2"/><circle cx="52" cy="33" r="8"/><path d="M48 33l8 0M52 29v8" stroke-opacity=".6"/><path d="M14 20l0-6M30 20l0-6" stroke="#f59e0b"/></svg>`,
   leq: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="10" y="14" width="44" height="36" rx="3"/><line x1="10" y1="26" x2="54" y2="26"/><line x1="10" y1="38" x2="54" y2="38"/><line x1="28" y1="14" x2="28" y2="50"/></svg>`,
   tabla: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="10" y="14" width="44" height="36" rx="3"/><line x1="10" y1="26" x2="54" y2="26"/><line x1="10" y1="38" x2="54" y2="38"/><line x1="28" y1="14" x2="28" y2="50"/><line x1="40" y1="14" x2="40" y2="50"/></svg>`,
-  conv: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22h32l-8-8M52 42H20l8 8"/></svg>`
+  conv: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22h32l-8-8M52 42H20l8 8"/></svg>`,
+  offset: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M8 18h40M8 46h40M16 18l24 28"/><path d="M8 18v0M8 46v0" stroke-opacity="0"/><line x1="6" y1="18" x2="6" y2="46" stroke-opacity=".5"/></svg>`,
+  rolling: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M8 22h36M8 42h36M14 22l22 20"/><path d="M14 22v6M14 42v-6" stroke-opacity=".5"/><path d="M36 42l4-4" stroke-opacity=".4"/></svg>`,
+  takeoff: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10 20h18a12 12 0 0 1 12 12v12"/><path d="M10 20l8-8M10 20l8 8" stroke-opacity=".5"/><line x1="10" y1="44" x2="38" y2="44" stroke-opacity=".4"/></svg>`,
+  brida: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="9"/><circle cx="32" cy="8" r="2.5" fill="currentColor"/><circle cx="32" cy="56" r="2.5" fill="currentColor"/><circle cx="8" cy="32" r="2.5" fill="currentColor"/><circle cx="56" cy="32" r="2.5" fill="currentColor"/></svg>`,
+  hidro: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 24h32v18a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8z"/><path d="M16 28h-6M48 28h6"/><path d="M24 12v8M32 10v10M40 12v8" stroke="#0ea5e9"/></svg>`,
+  chapa: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22h48v24H8z"/><path d="M8 30h48M8 38h48" stroke-opacity=".5"/></svg>`,
+  deposito: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="14" y="10" width="36" height="44" rx="3"/><path d="M14 38c6-4 10-4 18 0s12 4 18 0" stroke="#0ea5e9"/><line x1="32" y1="10" x2="32" y2="6" stroke-opacity=".5"/></svg>`,
+  ciegas: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="32" cy="32" r="20"/><line x1="12" y1="32" x2="52" y2="32" stroke-opacity=".5"/><circle cx="32" cy="32" r="3" fill="currentColor"/></svg>`,
+  frac: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 44h36M20 44l24-24"/><path d="M14 20h16M14 28h8" stroke-opacity=".6"/></svg>`,
+  soportes: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 26h52"/><path d="M16 26v-8M48 26v-8"/><rect x="12" y="34" width="10" height="12" rx="1" stroke-opacity=".6"/><rect x="42" y="34" width="10" height="12" rx="1" stroke-opacity=".6"/></svg>`,
+  quiebro: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 18h24l24 28"/><path d="M8 18l6-6M32 18l-6-6M32 18l6 6" stroke-opacity=".5"/></svg>`,
+  bisel: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="18" y="8" width="28" height="48" rx="2"/><path d="M18 18l28 28M18 30l28 28M18 42l28 28" stroke="#0ea5e9" stroke-opacity=".5"/></svg>`,
+  comprobar: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 32l10 10 26-26"/><circle cx="32" cy="32" r="26" stroke-opacity=".4"/></svg>`,
+  cortarcodo: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M10 22h22a12 12 0 0 1 12 12v18"/><line x1="32" y1="10" x2="32" y2="42" stroke="#0ea5e9" stroke-dasharray="3 3"/><line x1="10" y1="40" x2="32" y2="42" stroke="#f59e0b"/></svg>`,
+  peine: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="8" y="14" width="48" height="6" rx="1"/><path d="M12 20v36M20 20v36M28 20v36M36 20v36M44 20v36M52 20v36" stroke-opacity=".6"/></svg>`,
+  volumen: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18h36v32H14z"/><path d="M14 30c6-3 10-3 18 0s12 3 18 0" stroke="#0ea5e9" stroke-opacity=".6"/></svg>`,
+  perfiles: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16h48M8 16v12h48V16M8 28l4-4M16 28v12h48V28" stroke-opacity=".6"/><rect x="8" y="16" width="48" height="6"/></svg>`,
+  par: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="32" cy="32" r="10"/><path d="M32 22v-8M32 42v8M22 32h-8M42 32h8"/><path d="M10 10l8 4M54 10l-8 4" stroke-opacity=".5"/></svg>`
 };
 
-export const GROUPS = ["Tubería", "Accesorios", "Plantillas", "Hidráulica", "Referencia"];
+export const GROUPS = ["Cálculos", "Tubería", "Accesorios", "Plantillas", "Hidráulica", "Referencia"];
 
 export const COLOR = {
   sky:     { grad: "from-sky-500/20",     text: "text-sky-700",     icon: "text-sky-700",     glow: "hover:shadow-sky-500/20" },

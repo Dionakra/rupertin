@@ -248,6 +248,262 @@ export function drawInjerto(cv, v, p) {
   c.restore();
 }
 
+/* Cortar codo a N grados: muestra un codo de fábrica marcando el
+   plano de corte que lo recorta a un ángulo menor (N°). */
+export function drawElbowCut(cv, v, { R, angCorte, origAng }) {
+  const c = clearCv(cv);
+  const m = 80;
+  const maxW = cv.width - 2 * m, maxH = cv.height - 2 * m;
+  const extent = R * Math.tan(toRad(origAng / 2)) * 2, span = R + v.de / 2;
+  const s = Math.min(maxW / extent, maxH / span);
+  const cx = m, cy = cv.height / 2, a = toRad(angCorte);
+  // codo original completo
+  [R + v.de / 2, R, R - v.de / 2].forEach((rr, i) => {
+    c.strokeStyle = i === 1 ? "#1a2129" : "#888";
+    c.lineWidth = i === 1 ? 1.6 : 1;
+    c.beginPath(); c.arc(cx, cy, rr * s, Math.PI / 2 - toRad(origAng), Math.PI / 2); c.stroke();
+  });
+  // plano de corte a ángulo N°
+  c.strokeStyle = "#e11d48"; c.lineWidth = 2; c.setLineDash([6, 4]);
+  const half = toRad(angCorte) / 2;
+  c.beginPath();
+  c.moveTo(cx + Math.cos(Math.PI / 2 - a) * (R - v.de / 2) * s, cy - Math.sin(Math.PI / 2 - a) * (R - v.de / 2) * s);
+  c.lineTo(cx + Math.cos(Math.PI / 2 - a) * (R + v.de / 2) * s, cy - Math.sin(Math.PI / 2 - a) * (R + v.de / 2) * s);
+  c.stroke();
+  c.setLineDash([]);
+  c.fillStyle = "#0ea5e9"; c.font = "12px sans-serif";
+  c.fillText("Codo original: " + origAng + "°", cx + 10, cy - 10);
+  c.fillStyle = "#e11d48";
+  c.fillText("Corte a: " + fmt(angCorte, 1) + "°", cx + 10, cy + 25);
+}
+
+/* Peine de tubería: distribución de tubos paralelos con pasos. */
+export function drawManifold(cv, v, { spacing, totalW }) {
+  const c = clearCv(cv);
+  const m = 40;
+  const maxW = cv.width - 2 * m, maxH = cv.height - 2 * m;
+  const de = v.de, n = v.n;
+  const W = totalW * 1.1;
+  const s = Math.min(maxW / W, maxH / (de * 4));
+  const y0 = cv.height / 2;
+  // tubo madre horizontal
+  c.strokeStyle = "#1a2129"; c.lineWidth = v.dh ? v.dh / 2 * s : 6;
+  c.beginPath(); c.moveTo(m, y0); c.lineTo(m + maxW, y0); c.stroke();
+  // ramas verticales
+  c.lineWidth = de / 2 * s;
+  c.strokeStyle = "#0ea5e9";
+  const startX = m + (W - (n - 1) * spacing) / 2 * s;
+  for (let i = 0; i < n; i++) {
+    const x = startX + i * spacing * s;
+    c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y0 - de * 3 * s); c.stroke();
+  }
+  c.fillStyle = "#1a2129"; c.font = "12px sans-serif";
+  c.fillText("Peine: " + n + " ramas, paso " + fmt(spacing, 1) + " mm", m, cv.height - 14);
+}
+
+/* Quiebro con codos: dos tubos perpendiculares en planos distintos,
+   unidos por dos codos iguales + carete. Dibujo en planta (vista superior). */
+export function drawTurn(cv, v, { c, takeoff, R }) {
+  const cl = clearCv(cv);
+  const m = 60;
+  const maxW = cv.width - 2 * m, maxH = cv.height - 2 * m;
+  // geometría: tubo horizontal de entrada, codo, carete, codo, tubo de salida
+  // (girado α respecto al de entrada)
+  const ang = toRad(v.alfa);
+  const reach = Math.max(c * 1.5 + 200, 300);
+  const s = Math.min(maxW / (reach * 1.2), maxH / (reach * 1.2));
+  const cx0 = m, cy0 = cv.height / 2;
+  // tubo entrada
+  cl.strokeStyle = "#1a2129"; cl.lineWidth = 4;
+  cl.beginPath(); cl.moveTo(cx0, cy0); cl.lineTo(cx0 + 80 * s, cy0); cl.stroke();
+  // primer codo (arco pequeño)
+  cl.lineWidth = 3; cl.strokeStyle = "#0ea5e9";
+  cl.beginPath(); cl.arc(cx0 + 80 * s + R * s, cy0, R * s, Math.PI, Math.PI + ang / 2); cl.stroke();
+  // carete
+  const a1 = Math.PI + ang / 2;
+  const p1 = [cx0 + 80 * s + R * s + Math.cos(a1) * R * s, cy0 + Math.sin(a1) * R * s];
+  const a2 = a1 + ang; // giro del segundo codo
+  const p2 = [p1[0] + Math.cos(a2 - Math.PI / 2 + ang / 2) * c * s, p1[1] + Math.sin(a2 - Math.PI / 2 + ang / 2) * c * s];
+  cl.beginPath(); cl.moveTo(p1[0], p1[1]); cl.lineTo(p2[0], p2[1]); cl.stroke();
+  // segundo codo
+  cl.beginPath(); cl.arc(p2[0], p2[1], R * s, a2 - ang / 2, a2); cl.stroke();
+  // tubo salida
+  cl.strokeStyle = "#1a2129"; cl.lineWidth = 4;
+  const pEnd = [p2[0] + Math.cos(a2) * 80 * s, p2[1] + Math.sin(a2) * 80 * s];
+  cl.beginPath(); cl.moveTo(p2[0] + Math.cos(a2) * R * s, p2[1] + Math.sin(a2) * R * s); cl.lineTo(pEnd[0], pEnd[1]); cl.stroke();
+  // etiquetas
+  cl.fillStyle = "#0ea5e9"; cl.font = "12px sans-serif";
+  cl.fillText("Codo 1", cx0 + 80 * s - 10, cy0 - 14);
+  cl.fillText("Carete = " + fmt(c, 1) + " mm", (p1[0] + p2[0]) / 2 - 30, (p1[1] + p2[1]) / 2 - 8);
+  cl.fillText("Codo 2", p2[0] - 30, p2[1] + 22);
+  cl.fillText("Ángulo de giro α = " + fmt(v.alfa, 1) + "°", m, cv.height - 14);
+  cl.fillText("Take-off/codo = " + fmt(takeoff, 1) + " mm", m, cv.height - 30);
+}
+
+/* Injerto tubo-codo: rama cilíndrica sobre la superficie de un codo (toro).
+   Derivación (documentada para verificación del experto):
+   - Codo = segmento de toro: eje del centro en arco radio R (centro O),
+     radio del tubo r_m. Simétrico respecto al eje Y (del plano del codo).
+   - Superficie del toro: (ρ − R)² + y² = r_m²,  con ρ = √(x² + z²).
+   - Rama: cilindro radio r_b, eje en el plano del codo que pasa por O
+     (modo Eje) o desplazado por (e, f) en el plano ⟂ al eje.
+     Q(s,φ) = P₀ + s·a + r_b(cosφ·u + sinφ·v),  con P₀ = e·u + f·v.
+   - Por la simetría del toro respecto a Y, ρ² = s² + (e + r_b·cosφ)² e
+     y = f + r_b·sinφ  (independiente del ángulo β del eje en el plano).
+   - Intersección (superficie externa):
+     s(φ) = √( (R + √(r_m² − (f + r_b·sinφ)²))² − (e + r_b·cosφ)² )
+   Modos: Eje (e=f=0), TOP (f = +(R−r_b)), BOP (f = −(R−r_b)),
+   Cota Fe (e, f según c·cosφ_off, c·sinφ_off). */
+export function drawElbowBranch(cv, v, p) {
+  // p = { h, hInner, mx, mn, R, r_m, r_b, theta0, elbowAng }
+  const c = clearCv(cv);
+  const m = 40, half = cv.width / 2;
+
+  // --- Planta del codo con la rama ---
+  c.save(); c.translate(m, 30);
+  const side = Math.min(half - m * 2, cv.height - 60);
+  const s = side / (2 * (p.R + p.r_m) + 10);
+  const cx = (p.R + p.r_m + 6) * s + 4, cy = side / 2;
+  // arco del codo
+  const a0 = Math.PI / 2 - toRad(v.elbowAng || 90);
+  c.strokeStyle = "#1a2129"; c.lineWidth = 1.6;
+  [p.R + p.r_m, p.R, p.R - p.r_m].forEach((rr, i) => {
+    c.strokeStyle = i === 1 ? "#1a2129" : "#888";
+    c.beginPath(); c.arc(cx, cy, rr * s, a0, Math.PI / 2); c.stroke();
+  });
+  // rama en θ₀: línea radial desde centro hasta superficie externa
+  const t0 = toRad(v.theta0 || 45);
+  const rExt = (p.R + p.r_m) * s;
+  c.strokeStyle = "#0ea5e9"; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(t0) * rExt, cy - Math.sin(t0) * rExt); c.stroke();
+  // círculo de la rama (sección) en la superficie externa
+  const bx = cx + Math.cos(t0) * (p.R + p.r_m / 2) * s;
+  const by = cy - Math.sin(t0) * (p.R + p.r_m / 2) * s;
+  c.strokeStyle = "#e11d48"; c.lineWidth = 1.4; c.setLineDash([4, 3]);
+  c.beginPath(); c.arc(bx, by, p.r_b * s, 0, 2 * Math.PI); c.stroke();
+  c.setLineDash([]);
+  c.fillStyle = "#1a2129"; c.font = "12px sans-serif";
+  c.fillText("Codo R=" + fmt(p.R, 1) + " mm", 0, 14);
+  c.fillStyle = "#0ea5e9";
+  c.fillText("Rama r=" + fmt(p.r_b, 1) + " mm en θ=" + fmt(v.theta0 || 45, 0) + "°", 0, side - 4);
+  c.restore();
+
+  // --- Plantilla desarrollada de la rama ---
+  c.save(); c.translate(half + m / 2, 30);
+  const circ = Math.PI * (v.dr || 2 * p.r_b), N = v.N || 48;
+  const wAva = cv.width - half - m - 20, hAva = cv.height - 60;
+  const Hrange = p.mx - p.mn + (v.stub || 0);
+  const st = Math.min(wAva / circ, hAva / (Hrange + 40));
+  const W = circ * st;
+  const yBase = hAva - 10, yStub = yBase - (v.stub || 0) * st;
+  c.strokeStyle = "#1a2129"; c.lineWidth = 1.4;
+  c.beginPath(); c.moveTo(0, yBase); c.lineTo(W, yBase); c.stroke();
+  c.beginPath(); c.moveTo(0, yStub); c.lineTo(W, yStub); c.stroke();
+  c.beginPath(); c.moveTo(0, yBase); c.lineTo(0, yStub); c.stroke();
+  c.beginPath(); c.moveTo(W, yBase); c.lineTo(W, yStub); c.stroke();
+  c.strokeStyle = "#e11d48"; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(0, yStub - (p.h(0) - p.mn) * st);
+  for (let i = 1; i <= N; i++) { const x = (W * i) / N; c.lineTo(x, yStub - (p.h((2 * Math.PI * i) / N) - p.mn) * st); }
+  c.lineTo(W, yStub); c.stroke();
+  c.lineWidth = 1.4; c.strokeStyle = "#bbb";
+  for (let i = 0; i <= N; i += N / 8) { const x = (W * i) / N; c.beginPath(); c.moveTo(x, yBase); c.lineTo(x, yStub - (p.h((2 * Math.PI * i) / N) - p.mn) * st); c.stroke(); }
+  c.strokeStyle = "#1a2129"; c.fillStyle = "#0ea5e9"; c.font = "12px sans-serif";
+  c.fillText("Plantilla rama · π·Dr=" + fmt(circ, 1) + " mm", 0, yBase + 18);
+  c.fillText("Corte prof.=" + fmt(p.mx - p.mn, 1) + " mm", 0, yStub - (p.mx - p.mn) * st - 10);
+  [0, 90, 180, 270].forEach(d => { const x = (W * d) / 360; c.fillText(d + "°", x - 8, yBase + 34); });
+  c.restore();
+}
+
+/* Depósito cilíndrico: dibujo vertical u horizontal con nivel de llenado. */
+export function drawTank(cv, v, { vol, fillRatio }) {
+  const c = clearCv(cv);
+  const m = 50;
+  const maxW = cv.width - 2 * m, maxH = cv.height - 2 * m;
+  const horizontal = v.orient === "Horizontal";
+  const D = v.D, L = v.L;
+  let s;
+  if (horizontal) {
+    s = Math.min(maxW / (L + D), maxH / (D * 1.2));
+  } else {
+    s = Math.min(maxW / (D * 1.2), maxH / (L + D * 0.3));
+  }
+  const w = L * s, h = D * s;
+  c.strokeStyle = "#1a2129"; c.lineWidth = 1.6;
+  if (horizontal) {
+    const x0 = m, y0 = (cv.height - h) / 2;
+    c.beginPath(); c.moveTo(x0, y0 + h / 2); c.lineTo(x0, y0 + h / 2); // noop
+    c.beginPath();
+    // cuerpo: rectángulo + dos semicírculos (extremos)
+    c.moveTo(x0, y0); c.lineTo(x0 + w, y0);
+    c.moveTo(x0, y0 + h); c.lineTo(x0 + w, y0 + h);
+    c.stroke();
+    c.beginPath(); c.arc(x0 + w + h / 2 * 0, y0 + h / 2, h / 2, -Math.PI / 2, Math.PI / 2); c.stroke();
+    c.beginPath(); c.arc(x0, y0 + h / 2, h / 2, Math.PI / 2, -Math.PI / 2); c.stroke();
+    // nivel
+    const fillH = h * (1 - fillRatio);
+    c.fillStyle = "rgba(14,165,233,0.25)"; c.strokeStyle = "#0ea5e9"; c.lineWidth = 1;
+    if (fillRatio > 0) {
+      const yFill = y0 + fillH;
+      c.beginPath();
+      c.rect(x0, yFill, w, h - fillH); c.fill();
+      c.beginPath(); c.moveTo(x0, yFill); c.lineTo(x0 + w, yFill); c.stroke();
+    }
+    c.strokeStyle = "#1a2129"; c.fillStyle = "#0ea5e9"; c.font = "12px sans-serif";
+    c.fillText("Ø " + fmt(D, 0) + " mm  ·  L " + fmt(L, 0) + " mm", x0, y0 - 10);
+    c.fillText("Volumen " + fmt(vol, 0) + " L  ·  llenado " + fmt(fillRatio * 100, 0) + "%", x0, y0 + h + 22);
+  } else {
+    const x0 = (cv.width - w) / 2, y0 = m;
+    c.beginPath(); c.rect(x0, y0, w, h); c.stroke();
+    c.beginPath(); c.ellipse(x0 + w / 2, y0, w / 2, w / 6, 0, 0, 2 * Math.PI); c.stroke();
+    c.beginPath(); c.ellipse(x0 + w / 2, y0 + h, w / 2, w / 6, 0, 0, 2 * Math.PI); c.stroke();
+    if (fillRatio > 0) {
+      const yFill = y0 + h * (1 - fillRatio);
+      c.fillStyle = "rgba(14,165,233,0.25)"; c.strokeStyle = "#0ea5e9"; c.lineWidth = 1;
+      c.beginPath(); c.rect(x0, yFill, w, y0 + h - yFill); c.fill();
+      c.beginPath(); c.moveTo(x0, yFill); c.lineTo(x0 + w, yFill); c.stroke();
+    }
+    c.strokeStyle = "#1a2129"; c.fillStyle = "#0ea5e9"; c.font = "12px sans-serif";
+    c.fillText("Ø " + fmt(D, 0) + " mm  ·  L " + fmt(L, 0) + " mm", x0 - 30, y0 - 10);
+    c.fillText("Volumen " + fmt(vol, 0) + " L  ·  llenado " + fmt(fillRatio * 100, 0) + "%", x0 - 30, y0 + h + 22);
+  }
+}
+
+/* Diagrama de offset simple / rolling: dos tubos paralelos y la pieza diagonal. */
+export function drawOffset(cv, v, { travel, run, O, ang, isRolling = false }) {
+  const c = clearCv(cv);
+  const m = 56;
+  const maxW = cv.width - 2 * m, maxH = cv.height - 2 * m;
+  const runPx = Math.max(run, 1), offPx = Math.max(O, 1);
+  const s = Math.min(maxW / (runPx + offPx), maxH / (offPx + offPx * 0.4));
+  const W = runPx * s, H = offPx * s;
+  const x0 = m, yTop = m, yBot = m + H;
+  // tubos paralelos
+  c.strokeStyle = "#1a2129"; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(x0, yTop); c.lineTo(x0 + maxW, yTop); c.stroke();
+  c.beginPath(); c.moveTo(x0, yBot); c.lineTo(x0 + maxW, yBot); c.stroke();
+  // pieza diagonal (travel)
+  c.strokeStyle = "#0ea5e9"; c.lineWidth = 4;
+  c.beginPath(); c.moveTo(x0, yBot); c.lineTo(x0 + W, yTop); c.stroke();
+  // dimensiones
+  c.strokeStyle = "#94a3b8"; c.lineWidth = 1; c.setLineDash([4, 3]);
+  // offset (vertical)
+  c.beginPath(); c.moveTo(x0 - 22, yTop); c.lineTo(x0 - 22, yBot); c.stroke();
+  // run (horizontal)
+  c.beginPath(); c.moveTo(x0, yBot + 18); c.lineTo(x0 + W, yBot + 18); c.stroke();
+  c.setLineDash([]);
+  // flechas y etiquetas
+  c.strokeStyle = "#64748b"; c.fillStyle = "#0ea5e9"; c.font = "12px sans-serif";
+  c.fillText("Offset O = " + fmt(O, 1) + " mm", x0 - 18, yTop + H / 2);
+  c.fillText("Run = " + fmt(run, 1) + " mm", x0 + W / 2 - 30, yBot + 34);
+  c.fillText("Travel = " + fmt(travel, 1) + " mm", x0 + W / 2 - 10, yTop - 8);
+  if (isRolling) {
+    c.fillStyle = "#e11d48";
+    c.fillText("Rolling: V=" + fmt(v.V, 1) + "  H=" + fmt(v.H, 1), x0, cv.height - 14);
+  } else {
+    c.fillText("Ángulo θ = " + fmt(ang, 2) + "°", x0, cv.height - 14);
+  }
+}
+
 export function drawMitreCut(cv, v, amp) {
   const c = clearCv(cv);
   const m = 40;

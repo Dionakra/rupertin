@@ -23,15 +23,41 @@ function resetValues(m) {
   });
 }
 
+/* --- Historial del navegador (SPA) ---
+   Estado en el hash: '#m/<id>' = calculadora abierta, '#' o '' = inicio.
+   - openModule/goHome hacen pushState → el botón atrás funciona.
+   - popstate sincroniza el estado cuando el usuario va atrás/adelante. */
+function hashToId() {
+  const m = location.hash.match(/^#m\/(.+)$/);
+  return m ? m[1] : null;
+}
+function setModuleFromHash() {
+  const id = hashToId();
+  current.value = id;
+  sidebarOpen.value = false;
+  if (id) {
+    const m = MODULES.find((x) => x.id === id);
+    if (m) resetValues(m);
+  }
+  nextTick(renderCanvas);
+  window.scrollTo(0, 0);
+}
+
 function openModule(id) {
+  if (current.value === id) return;
+  history.pushState({ id }, "", "#m/" + id);
   current.value = id;
   sidebarOpen.value = false;
   resetValues(MODULES.find((x) => x.id === id));
   nextTick(renderCanvas);
+  window.scrollTo(0, 0);
 }
 function goHome() {
+  if (current.value === null) return;
+  history.pushState({ id: null }, "", "#");
   current.value = null;
   sidebarOpen.value = false;
+  window.scrollTo(0, 0);
 }
 
 function applySize() {
@@ -133,45 +159,17 @@ onMounted(() => {
     deferredPrompt.value = e;
     canInstall.value = true;
   });
+  window.addEventListener("popstate", setModuleFromHash);
+  setModuleFromHash();
 });
 </script>
 
 <template>
   <div class="min-h-full">
-    <!-- Topbar -->
-    <header class="topbar sticky top-0 z-30 no-print">
-      <div class="max-w-7xl mx-auto px-4 h-16 sm:h-14 flex items-center gap-3">
-        <button
-          @click="sidebarOpen = !sidebarOpen"
-          class="lg:hidden p-2.5 -ml-2 rounded-lg hover:bg-slate-200/60 min-h-[44px] min-w-[44px] flex items-center justify-center"
-          aria-label="Menú"
-        >
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-        <div class="w-11 h-11 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-xl sm:text-lg shrink-0">🔧</div>
-        <div class="min-w-0">
-          <h1 class="text-base sm:text-base font-bold leading-tight truncate">Tuberías &amp; Accesorios</h1>
-          <p class="text-xs text-muted leading-tight hidden sm:block">Calculadora de diseño y cálculo de tuberías</p>
-        </div>
-        <div class="ml-auto flex items-center gap-2">
-          <button
-            v-if="canInstall"
-            @click="installPWA"
-            class="btn btn-primary !min-h-0 !py-2 text-xs"
-          >
-            ⤓ Instalar
-          </button>
-          <button @click="goHome" class="btn btn-ghost !min-h-0 !py-2 text-xs hidden sm:inline-flex">Inicio</button>
-        </div>
-      </div>
-    </header>
-
     <div class="max-w-7xl mx-auto flex">
       <!-- Sidebar -->
       <aside
-        class="no-print fixed lg:sticky top-16 sm:top-14 z-20 h-[calc(100vh-4rem)] sm:h-[calc(100vh-3.5rem)] w-72 sm:w-64 shrink-0 overflow-y-auto
+        class="no-print fixed lg:sticky top-0 z-20 h-screen w-72 sm:w-64 shrink-0 overflow-y-auto
                bg-white lg:bg-transparent border-r border-app p-3 -translate-x-full
                lg:translate-x-0 transition-transform"
         :class="{ 'translate-x-0': sidebarOpen }"
@@ -196,45 +194,32 @@ onMounted(() => {
       <div
         v-if="sidebarOpen"
         @click="sidebarOpen = false"
-        class="fixed inset-0 top-16 sm:top-14 z-10 bg-black/40 lg:hidden no-print"
+        class="fixed inset-0 z-10 bg-black/40 lg:hidden no-print"
       ></div>
 
       <main class="flex-1 min-w-0 px-4 py-6">
         <!-- HOME -->
         <section v-if="!module">
-          <div class="mb-6">
-            <h2 class="text-2xl sm:text-2xl font-extrabold tracking-tight">Tipos de tuberías y accesorios</h2>
-            <p class="text-muted mt-1 text-sm max-w-2xl">
-              Selecciona un tipo para abrir su calculadora. Algunos generan plantillas de desarrollo a escala 1:1
-              (codos a gajos, reducciones, injertos, intersecciones y cortes oblicuos).
-            </p>
+          <div class="mb-5">
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">Tuberías y accesorios</h2>
           </div>
 
-          <div v-for="grp in grouped" :key="grp.g" class="mb-8">
-            <h3 class="text-sm font-bold text-muted mb-3 flex items-center gap-2">
+          <div v-for="grp in grouped" :key="grp.g" class="mb-7">
+            <h3 class="text-xs font-bold text-muted mb-3 flex items-center gap-2 uppercase tracking-wider">
               <span class="w-1.5 h-1.5 rounded-full bg-brand-500"></span>{{ grp.g }}
             </h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
               <button
                 v-for="m in grp.items"
                 :key="m.id"
                 @click="openModule(m.id)"
                 class="type-card group"
               >
-                <div class="flex items-start gap-4">
-                  <div class="shrink-0 w-16 h-16 sm:w-14 sm:h-14 rounded-xl bg-gradient-to-br flex items-center justify-center ring-1 ring-slate-200" :class="COLOR[m.color].grad">
+                <div class="flex flex-col items-center text-center gap-2.5 py-1">
+                  <div class="shrink-0 w-16 h-16 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br flex items-center justify-center ring-1 ring-slate-200 group-hover:scale-105 transition" :class="COLOR[m.color].grad">
                     <span class="w-10 h-10 sm:w-8 sm:h-8" :class="COLOR[m.color].icon" v-html="ICONS[m.icon]"></span>
                   </div>
-                  <div class="min-w-0">
-                    <div class="font-bold text-base sm:text-base">{{ m.label }}</div>
-                    <p class="mt-1 text-xs text-muted leading-relaxed">{{ m.desc }}</p>
-                  </div>
-                </div>
-                <div class="mt-4 flex items-center justify-between">
-                  <span class="text-xs uppercase tracking-wider font-semibold" :class="COLOR[m.color].text">Abrir calculadora</span>
-                  <svg class="w-5 h-5 text-slate-400 group-hover:translate-x-1 transition" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                  </svg>
+                  <div class="font-bold text-sm leading-tight">{{ m.label }}</div>
                 </div>
               </button>
             </div>
@@ -253,13 +238,12 @@ onMounted(() => {
               <span class="w-7 h-7 sm:w-6 sm:h-6" :class="COLOR[module.color].icon" v-html="ICONS[module.icon]"></span>
             </div>
             <div>
-              <h2 class="text-xl sm:text-xl font-extrabold leading-tight">{{ module.label }}</h2>
-              <p class="text-xs text-muted">{{ module.desc }}</p>
+              <h2 class="text-lg sm:text-xl font-extrabold leading-tight">{{ module.label }}</h2>
             </div>
           </div>
 
           <!-- Inputs -->
-          <div v-if="module.inputs.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 mb-6">
+          <div v-if="module.inputs.length" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mb-6">
             <div v-for="f in module.inputs" :key="f.id" class="field" v-show="fieldVisible(f)">
               <label class="block text-xs font-semibold text-muted mb-1">
                 {{ f.label }}<span v-if="f.unit" class="opacity-70"> ({{ f.unit }})</span>
@@ -357,13 +341,6 @@ onMounted(() => {
             </div>
           </div>
         </section>
-
-        <footer class="mt-10 pt-6 border-t border-app text-center text-xs text-muted no-print">
-          <p>
-            Calculadora de tuberías · PWA · funciona offline · tema del sistema ·
-            <span class="opacity-80">codos · reducciones · tees · injertos · plantillas · pérdidas de carga</span>
-          </p>
-        </footer>
       </main>
     </div>
   </div>
